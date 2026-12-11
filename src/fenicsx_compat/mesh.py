@@ -297,6 +297,35 @@ def reconstruct_mesh(
     return dolfinx.mesh.Mesh(cpp_mesh, ufl.Mesh(new_c_el))
 
 
+def entities_to_geometry(
+    mesh: dolfinx.mesh.Mesh,
+    dim: int,
+    entities: npt.NDArray[np.int32],
+    permute: bool = False,
+    num_threads: int = 1,
+) -> npt.NDArray[np.int32]:
+    """The geometry nodes of the closure of each of `entities`.
+
+    Calls `dolfinx.cpp.mesh.entities_to_geometry`, which on dolfinx main
+    takes a trailing `num_threads` argument with no default. Earlier
+    versions take no `num_threads`, and it is ignored there. Dispatches on
+    the `TypeError` raised by calling it with `num_threads`.
+
+    `mesh` is the Python `dolfinx.mesh.Mesh`; `entities` are local indices
+    of `dim`-dimensional entities.
+    """
+    cpp_mesh = mesh._cpp_object
+    entities = np.ascontiguousarray(entities, dtype=np.int32)
+    try:
+        return dolfinx.cpp.mesh.entities_to_geometry(  # type: ignore[call-overload]
+            cpp_mesh, dim, entities, permute, num_threads
+        )
+    except TypeError:
+        return dolfinx.cpp.mesh.entities_to_geometry(  # type: ignore[call-overload]
+            cpp_mesh, dim, entities, permute
+        )
+
+
 def submesh_to_parent(
     entity_map, entities: npt.NDArray[np.int32] | None = None
 ) -> npt.NDArray[np.int32]:

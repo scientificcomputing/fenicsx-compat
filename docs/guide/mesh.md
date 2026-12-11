@@ -127,6 +127,28 @@ V = dolfinx.fem.functionspace(submesh, ("RT", 1))
 
 On main it raises `ValueError` for a topology whose dimension is not 2, as the native method does. Lagrange and Nédélec spaces do not need it.
 
+(fn-entities-to-geometry)=
+## `entities_to_geometry`
+
+```{versionadded} 0.8.0
+```
+
+```python
+fenicsx_compat.entities_to_geometry(mesh, dim, entities, permute=False, num_threads=1) -> numpy.ndarray
+```
+
+The geometry nodes of the closure of each of `entities`, local indices of `dim`-dimensional entities of `mesh`, through `dolfinx.cpp.mesh.entities_to_geometry`. `num_threads` is ignored where the binding does not take it.
+
+| DOLFINx | `dolfinx.cpp.mesh.entities_to_geometry` takes |
+|---|---|
+| Older versions, including 0.10 | `(mesh, dim, entities, permute)` |
+| Newer versions | `(mesh, dim, entities, permute, num_threads)`, with no default for `num_threads` |
+
+```python
+mesh.topology.create_connectivity(fdim, tdim)
+nodes = fenicsx_compat.entities_to_geometry(mesh, fdim, facets)
+```
+
 (fn-submesh-to-parent)=
 ## `submesh_to_parent`
 
