@@ -84,7 +84,7 @@ def finite_element_ctor_kwargs(
 ):
     """Construct a single-element cpp FiniteElement, across the `gdim` addition.
 
-    dolfinx PR #4511 (post-0.11) added the mesh's geometric dimension as
+    dolfinx PR #4511 (0.12) added the mesh's geometric dimension as
     a required constructor argument, needed for elements on manifolds.
     0.10 and 0.11 take `(element, block_shape, symmetric)` only, and
     `gdim` is ignored there. Dispatches on the `TypeError` nanobind
@@ -105,7 +105,7 @@ def dirichletbc_init_kwargs(
 ) -> dict:
     """Keyword arguments for wrapping a cpp DirichletBC in `dolfinx.fem.DirichletBC`.
 
-    dolfinx PR #4342 (post-0.11) made the Python wrapper hold the Python
+    dolfinx PR #4342 (0.12) made the Python wrapper hold the Python
     space and value it is built with, so its initialiser takes
     `(bc, V, g)`. 0.10 and 0.11 take `(bc)` only and read both back from
     the cpp object. Unpack the result into the constructor, or into

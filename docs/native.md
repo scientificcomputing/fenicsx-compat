@@ -1,6 +1,6 @@
 # Already the same on every version
 
-From DOLFINx 0.10 on, these work the same way on 0.10, 0.11 and main, so fenicsx-compat has no wrapper for them. Call DOLFINx directly. Older code often still carries version branches for them, which can be deleted.
+From DOLFINx 0.10 on, these work the same way on 0.10, 0.11, 0.12 and main, so fenicsx-compat has no wrapper for them. Call DOLFINx directly. Older code often still carries version branches for them, which can be deleted.
 
 | To | Call this on every version | Notes |
 |---|---|---|
@@ -12,13 +12,13 @@ From DOLFINx 0.10 on, these work the same way on 0.10, 0.11 and main, so fenicsx
 | Find which process owns points | {py:func}`dolfinx.geometry.determine_point_ownership(mesh, points, padding=tol)<dolfinx.geometry.determine_point_ownership>` | Returns a {py:class}`PointOwnershipData<dolfinx.geometry.PointOwnershipData>` with {py:attr}`src_owner<dolfinx.geometry.PointOwnershipData.src_owner>`, {py:attr}`dest_owner<dolfinx.geometry.PointOwnershipData.dest_owner>`, {py:attr}`dest_points<dolfinx.geometry.PointOwnershipData.dest_points>` and {py:attr}`dest_cells<dolfinx.geometry.PointOwnershipData.dest_cells>`. `padding` has no default. |
 | Compute integration entities | {py:func}`dolfinx.fem.compute_integration_domains(integral_type, mesh.topology, entities)<dolfinx.fem.compute_integration_domains>` | Three arguments, no dimension. Takes the Python {py:class}`topology<dolfinx.mesh.Topology>`. Returns a flat array. |
 | Build a C++ topology | {py:class}`dolfinx.cpp.mesh.Topology(cell_type, vertex_map, cell_map, cells, original_index)<dolfinx.cpp.mesh.Topology>` | The only constructor; it takes no communicator. The index maps and `cells` must be C++ objects, see [`unwrap_index_map`](fn-unwrap-index-map). |
-| Create and assemble blocked or nested PETSc objects | {py:func}`dolfinx.fem.petsc.create_vector(spaces, kind=...)<dolfinx.fem.petsc.create_vector>`, {py:func}`create_matrix(a, kind=...)<dolfinx.fem.petsc.create_matrix>`, {py:func}`assemble_vector(L, kind=...)<dolfinx.fem.petsc.assemble_vector>`, {py:func}`assemble_matrix(a, bcs=...)<dolfinx.fem.petsc.assemble_matrix>` | The [`*_block`](https://docs.fenicsproject.org/dolfinx/v0.9.0/python/generated/dolfinx.fem.petsc.html#module-dolfinx.fem.petsc) and [`*_nest`](https://docs.fenicsproject.org/dolfinx/v0.9.0/python/generated/dolfinx.fem.petsc.html#module-dolfinx.fem.petsc) functions are gone. `kind="nest"` gives a nest object; for one blocked object, `kind="mpi"` is used by scifem on 0.11 and main. |
+| Create and assemble blocked or nested PETSc objects | {py:func}`dolfinx.fem.petsc.create_vector(spaces, kind=...)<dolfinx.fem.petsc.create_vector>`, {py:func}`create_matrix(a, kind=...)<dolfinx.fem.petsc.create_matrix>`, {py:func}`assemble_vector(L, kind=...)<dolfinx.fem.petsc.assemble_vector>`, {py:func}`assemble_matrix(a, bcs=...)<dolfinx.fem.petsc.assemble_matrix>` | The [`*_block`](https://docs.fenicsproject.org/dolfinx/v0.9.0/python/generated/dolfinx.fem.petsc.html#module-dolfinx.fem.petsc) and [`*_nest`](https://docs.fenicsproject.org/dolfinx/v0.9.0/python/generated/dolfinx.fem.petsc.html#module-dolfinx.fem.petsc) functions are gone. `kind="nest"` gives a nest object; for one blocked object, `kind="mpi"` is used by scifem on 0.11, 0.12 and main. |
 
 ## Differences with no wrapper
 
 These do differ between versions, and fenicsx-compat does not cover them.
 
-| What | 0.10, 0.11 | main | Portable |
+| What | 0.10, 0.11 | 0.12, main | Portable |
 |---|---|---|---|
 | Set Dirichlet values in an array | [`dolfinx.fem.set_bc(b, bcs, x0, alpha)`](https://docs.fenicsproject.org/dolfinx/v0.10.0.post5/python/generated/dolfinx.fem.html#dolfinx.fem.set_bc), deprecated in 0.10 | removed | {py:meth}`for bc in bcs: bc.set(b, x0, alpha)<dolfinx.fem.DirichletBC.set>` with `b` a NumPy array. For a PETSc vector, see [`set_bc`](fn-set-bc). |
 | Newton solver problem class | [`dolfinx.fem.petsc.NewtonSolverNonlinearProblem`](https://docs.fenicsproject.org/dolfinx/v0.10.0.post5/python/generated/dolfinx.fem.petsc.html#dolfinx.fem.petsc.NewtonSolverNonlinearProblem) | removed | {py:class}`dolfinx.fem.petsc.NonlinearProblem`, which solves with PETSc SNES and has a different interface |

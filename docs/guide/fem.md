@@ -12,7 +12,7 @@ Creates a real function space: one global value per component, the same on the w
 | DOLFINx | Native |
 |---|---|
 | 0.10 | None. {py:func}`basix.ufl.real_element` exists, but a function space cannot be built from it. Raises `NotImplementedError`; {py:func}`scifem.create_real_functionspace` has a compiled implementation. |
-| 0.11, main | {py:func}`dolfinx.fem.functionspace(mesh, basix.ufl.real_element(mesh.basix_cell(), value_shape, dtype=mesh.geometry.x.dtype))<dolfinx.fem.functionspace>` |
+| 0.11, 0.12, main | {py:func}`dolfinx.fem.functionspace(mesh, basix.ufl.real_element(mesh.basix_cell(), value_shape, dtype=mesh.geometry.x.dtype))<dolfinx.fem.functionspace>` |
 
 ```python
 R = fenicsx_compat.real_functionspace(mesh)
@@ -34,7 +34,7 @@ Creates a C++ finite element ({py:class}`dolfinx.cpp.fem.FiniteElement_float32` 
 | DOLFINx | Native |
 |---|---|
 | 0.10, 0.11 | [`constructor(basix_element, block_shape, symmetric)`](https://docs.fenicsproject.org/dolfinx/v0.10.0.post5/python/generated/dolfinx.cpp.fem.html#dolfinx.cpp.fem.FiniteElement_float64) |
-| main (DOLFINx PR #4511) | {py:class}`constructor(basix_element, gdim, block_shape, symmetric)<dolfinx.cpp.fem.FiniteElement_float64>`; `gdim` is the geometric dimension of the mesh |
+| 0.12, main (DOLFINx PR #4511) | {py:class}`constructor(basix_element, gdim, block_shape, symmetric)<dolfinx.cpp.fem.FiniteElement_float64>`; `gdim` is the geometric dimension of the mesh |
 
 ```python
 el = basix.ufl.element("Lagrange", mesh.basix_cell(), 2, shape=(2,))
@@ -60,7 +60,7 @@ Returns the keyword arguments {py:class}`dolfinx.fem.DirichletBC` needs, besides
 | DOLFINx | Native |
 |---|---|
 | 0.10, 0.11 | [`DirichletBC(bc)`](https://docs.fenicsproject.org/dolfinx/v0.10.0.post5/python/generated/dolfinx.fem.html#dolfinx.fem.DirichletBC); space and value are read back from the C++ condition |
-| main (DOLFINx PR #4342) | {py:class}`DirichletBC(bc, V, g)<dolfinx.fem.DirichletBC>`; the Python wrapper keeps the `V` and `g` it is given |
+| 0.12, main (DOLFINx PR #4342) | {py:class}`DirichletBC(bc, V, g)<dolfinx.fem.DirichletBC>`; the Python wrapper keeps the `V` and `g` it is given |
 
 ```python
 cpp_bc = dolfinx.cpp.fem.DirichletBC_float64(g._cpp_object, dofs)
@@ -81,7 +81,7 @@ Interpolates values already evaluated at the interpolation points into a functio
 | DOLFINx | Native |
 |---|---|
 | 0.10 | [`u._cpp_object.interpolate(values, cells)`](https://docs.fenicsproject.org/dolfinx/v0.10.0.post5/python/generated/dolfinx.cpp.fem.html#dolfinx.cpp.fem.Function_float64.interpolate) |
-| 0.11, main (DOLFINx PR #4049) | {py:meth}`u._cpp_object.interpolate_f(values, cells)<dolfinx.cpp.fem.Function_float64.interpolate_f>` |
+| 0.11, 0.12, main (DOLFINx PR #4049) | {py:meth}`u._cpp_object.interpolate_f(values, cells)<dolfinx.cpp.fem.Function_float64.interpolate_f>` |
 
 ```python
 cells = np.arange(mesh.topology.index_map(mesh.topology.dim).size_local, dtype=np.int32)
@@ -101,7 +101,7 @@ Evaluates a {py:class}`dolfinx.fem.Expression` on cells or facets.
 
 | DOLFINx | Native |
 |---|---|
-| 0.10, 0.11, main | {py:meth}`expr.eval(mesh, entities)<dolfinx.fem.Expression.eval>`: `entities` is a 1D array of cells, or an `(N, 2)` array of `(cell, local facet)` pairs for facets |
+| 0.10, 0.11, 0.12, main | {py:meth}`expr.eval(mesh, entities)<dolfinx.fem.Expression.eval>`: `entities` is a 1D array of cells, or an `(N, 2)` array of `(cell, local facet)` pairs for facets |
 
 Not needed from 0.10 on: the 2D facet entities were introduced before 0.10 (DOLFINx PR #3625), and {py:meth}`expr.eval(mesh, entities)<dolfinx.fem.Expression.eval>` works the same on every supported version. The function only adds a retry with the entities flattened, which is the shape older DOLFINx took. New code can call {py:meth}`expr.eval<dolfinx.fem.Expression.eval>` directly.
 
@@ -118,7 +118,7 @@ Creates a {py:class}`dolfinx.fem.Expression`, passing `entity_maps` where DOLFIN
 | DOLFINx | Native |
 |---|---|
 | 0.10 | [`dolfinx.fem.Expression(expr, points)`](https://docs.fenicsproject.org/dolfinx/v0.10.0.post5/python/generated/dolfinx.fem.html#dolfinx.fem.Expression). Entity maps are not supported. |
-| 0.11, main (DOLFINx PR #4140) | {py:class}`dolfinx.fem.Expression(expr, points, entity_maps=entity_maps)<dolfinx.fem.Expression>` |
+| 0.11, 0.12, main (DOLFINx PR #4140) | {py:class}`dolfinx.fem.Expression(expr, points, entity_maps=entity_maps)<dolfinx.fem.Expression>` |
 
 ```python
 submesh, entity_map = dolfinx.mesh.create_submesh(mesh, tdim, cells)[:2]
@@ -141,7 +141,7 @@ Returns one copy of facet reference points for each facet permutation, so that a
 | DOLFINx | What a facet {py:class}`Expression<dolfinx.fem.Expression>` evaluates at |
 |---|---|
 | 0.10 | The points in the cell's own orientation of the facet. All entries returned are `points`. |
-| 0.11, main (DOLFINx PR #4140, FFCx PR #836) | The points mapped through the facet's global orientation. Each entry is `points` with the inverse of that permutation applied. |
+| 0.11, 0.12, main (DOLFINx PR #4140, FFCx PR #836) | The points mapped through the facet's global orientation. Each entry is `points` with the inverse of that permutation applied. |
 
 ```python
 perms = fenicsx_compat.facet_permutations(mesh.topology)
@@ -153,7 +153,7 @@ values = expressions[perms[cell, local_facet]].eval(
 )
 ```
 
-Evaluate the facets with the same permutation together, one call per expression. On 0.11 and main this uses `ffcx.ir.elementtables`, which is not public FFCx API.
+Evaluate the facets with the same permutation together, one call per expression. On 0.11, 0.12 and main this uses `ffcx.ir.elementtables`, which is not public FFCx API.
 
 (fn-permute-interpolation-data)=
 ## `permute_interpolation_data`
@@ -168,7 +168,7 @@ Reorders facet values, in place, from the cell's ordering of the facet's dofs to
 | DOLFINx | Native |
 |---|---|
 | 0.10 | Permute each row of `data` with {py:meth}`basix_element.permute_subentity_closure_inv(perm, cell_info[cell], facet_type, local_facet)<basix.finite_element.FiniteElement.permute_subentity_closure_inv>` |
-| 0.11, main (DOLFINx PR #4140, FFCx PR #836) | Nothing to do: DOLFINx applies the permutation. This function does nothing. |
+| 0.11, 0.12, main (DOLFINx PR #4140, FFCx PR #836) | Nothing to do: DOLFINx applies the permutation. This function does nothing. |
 
 ```python
 fenicsx_compat.permute_interpolation_data(

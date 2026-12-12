@@ -20,7 +20,7 @@ def vtk_cell_type(cell_type: dolfinx.mesh.CellType, num_nodes: int) -> int:
 
     dolfinx 0.10 and 0.11 have `dolfinx.cpp.io.get_vtk_cell_type(cell,
     dim)`, which returns the identifier of the dimension-`dim` sub-entity
-    of `cell`. dolfinx PR #4621 (post-0.11) replaced `dim` with the
+    of `cell`. dolfinx PR #4621 (0.12) replaced `dim` with the
     number of nodes, so that it can tell the serendipity layouts apart
     and reject node counts no Lagrange layout has; passing the
     topological dimension there raises for quadrilaterals and hexahedra.

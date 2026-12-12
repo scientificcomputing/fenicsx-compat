@@ -45,7 +45,7 @@ python3 -m pip install --check-build-dependencies --no-build-isolation .
 
 # Documentation
 
-The [documentation](https://scientificcomputing.github.io/fenicsx-compat) lists every function in the package: what it does, what DOLFINx 0.10, 0.11 and main do natively, and how to call it.
+The [documentation](https://scientificcomputing.github.io/fenicsx-compat) lists every function in the package: what it does, what DOLFINx 0.10, 0.11, 0.12 and main do natively, and how to call it.
 
 # Releasing
 
