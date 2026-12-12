@@ -59,7 +59,7 @@ def meshtags_topology(tags: dolfinx.mesh.MeshTags) -> dolfinx.mesh.Topology:
     """Get the topology a MeshTags is defined on, as the Python `dolfinx.mesh.Topology`.
 
     dolfinx 0.10 and 0.11 return the cpp topology from `MeshTags.topology`;
-    dolfinx PR #4350 (post-0.11) returns the Python wrapper. The cpp object
+    dolfinx PR #4350 (0.12) returns the Python wrapper. The cpp object
     is the wrapper's `_cpp_object` on every version. Dispatches on
     `isinstance`.
     """
@@ -74,7 +74,7 @@ def cell_permutation_info(topology: dolfinx.mesh.Topology) -> npt.NDArray[np.uin
 
     dolfinx 0.10 and 0.11 compute it, together with the facet
     permutations, in a single argument-free
-    `topology.create_entity_permutations()`. dolfinx PR #3904 (post-0.11)
+    `topology.create_entity_permutations()`. dolfinx PR #3904 (0.12)
     split that into `create_cell_permutations()` and a per-dimension
     `create_entity_permutations(dim)`. Dispatches on `hasattr`.
     """
@@ -112,7 +112,7 @@ def facet_permutations(topology: dolfinx.mesh.Topology) -> npt.NDArray[np.uint8]
 def create_facet_orientations(topology: dolfinx.mesh.Topology) -> None:
     """Compute the facet orientations that contravariant Piola spaces on a manifold need.
 
-    dolfinx PR #4625 (post-0.11) refuses to create a Raviart-Thomas or
+    dolfinx PR #4625 (0.12) refuses to create a Raviart-Thomas or
     other contravariant Piola space on a manifold until
     `topology.create_facet_orientations()` has been called, and that
     method does not exist on 0.10 and 0.11, which create such spaces
@@ -162,7 +162,7 @@ def create_mesh(
 ) -> dolfinx.mesh.Mesh:
     """Create a mesh from topology and geometry arrays, with a given ghost mode.
 
-    Post dolfinx PR #4403 (post-0.11), `ghost_mode` and `num_threads` are
+    From dolfinx PR #4403 (0.12), `ghost_mode` and `num_threads` are
     `create_mesh`'s own kwargs and `create_cell_partitioner` is gone. On
     0.10 and 0.11 the ghost mode must be baked into the partitioner via
     `create_cell_partitioner`; `num_threads` is ignored there. Dispatches
@@ -222,7 +222,7 @@ def reconstruct_mesh(
         discontinuous: Use a discontinuous coordinate element, with no
             geometry nodes shared between cells (dolfinx PR #4544). Needs a
             dolfinx whose `coordinate_element` takes `discontinuous`
-            (0.12.0.dev0 or later); dispatches on `inspect.signature`.
+            (0.12 or later); dispatches on `inspect.signature`.
 
     Returns:
         The mesh with the new coordinate element.
@@ -297,6 +297,35 @@ def reconstruct_mesh(
     return dolfinx.mesh.Mesh(cpp_mesh, ufl.Mesh(new_c_el))
 
 
+def entities_to_geometry(
+    mesh: dolfinx.mesh.Mesh,
+    dim: int,
+    entities: npt.NDArray[np.int32],
+    permute: bool = False,
+    num_threads: int = 1,
+) -> npt.NDArray[np.int32]:
+    """The geometry nodes of the closure of each of `entities`.
+
+    Calls `dolfinx.cpp.mesh.entities_to_geometry`, which from dolfinx PR
+    #4746 (0.12) takes a trailing `num_threads` argument with no default.
+    0.10 and 0.11 take no `num_threads`, and it is ignored there.
+    Dispatches on the `TypeError` raised by calling it with `num_threads`.
+
+    `mesh` is the Python `dolfinx.mesh.Mesh`; `entities` are local indices
+    of `dim`-dimensional entities.
+    """
+    cpp_mesh = mesh._cpp_object
+    entities = np.ascontiguousarray(entities, dtype=np.int32)
+    try:
+        return dolfinx.cpp.mesh.entities_to_geometry(  # type: ignore[call-overload]
+            cpp_mesh, dim, entities, permute, num_threads
+        )
+    except TypeError:
+        return dolfinx.cpp.mesh.entities_to_geometry(  # type: ignore[call-overload]
+            cpp_mesh, dim, entities, permute
+        )
+
+
 def submesh_to_parent(
     entity_map, entities: npt.NDArray[np.int32] | None = None
 ) -> npt.NDArray[np.int32]:
@@ -336,13 +365,13 @@ def transfer_meshtags_to_submesh(
     IMPORTANT: native dolfinx's own positional argument order for
     `cell_to_parent`/`vertex_to_parent` is NOT stable across the
     versions this wrapper supports. v0.11.0's signature is
-    `(entity_tag, submesh, vertex_to_parent, cell_to_parent)`; nightly
-    (0.12.0.dev0) swapped the two to
+    `(entity_tag, submesh, vertex_to_parent, cell_to_parent)`; 0.12
+    swapped the two to
     `(entity_tag, submesh, cell_to_parent, vertex_to_parent)`. The
     parameter *names* are identical across the swap, so this wrapper
     forwards to native by keyword, never positionally — that is correct
     on both versions regardless of which one is installed. Forwarding
-    positionally in nightly's order (as an earlier revision of this
+    positionally in 0.12's order (as an earlier revision of this
     function did) is silently wrong on 0.11: it hands native the cell
     map where it expects the vertex map and vice versa, which does not
     raise a Python exception but corrupts internal state and crashes
@@ -351,7 +380,7 @@ def transfer_meshtags_to_submesh(
 
     This wrapper's own declared parameter order, `(entity_tag, submesh,
     cell_to_parent, vertex_to_parent)`, is fixed and does not change
-    with the installed dolfinx version — chosen to match nightly's
+    with the installed dolfinx version — chosen to match 0.12's
     order and `create_submesh`'s `(entity/cell map, vertex map)` return
     order, so callers can unpack `create_submesh`'s output and forward
     it directly.

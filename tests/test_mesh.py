@@ -20,6 +20,7 @@ from fenicsx_compat.mesh import (
     create_facet_orientations,
     create_mesh,
     dofmap,
+    entities_to_geometry,
     facet_permutations,
     form_map,
     meshtags_topology,
@@ -333,3 +334,42 @@ def test_create_facet_orientations_matches_the_installed_dolfinx_on_a_volume_mes
             create_facet_orientations(msh.topology)
     else:
         create_facet_orientations(msh.topology)
+
+
+@pytest.mark.parametrize("permute", [False, True])
+def test_entities_to_geometry_gives_the_nodes_of_each_facet(comm, permute):
+    msh = dolfinx.mesh.create_unit_square(comm, 3, 3)
+    tdim = msh.topology.dim
+    msh.topology.create_connectivity(tdim - 1, tdim)
+    if permute:
+        cell_permutation_info(msh.topology)
+    num_facets = msh.topology.index_map(tdim - 1).size_local
+    facets = np.arange(num_facets, dtype=np.int32)
+    nodes = entities_to_geometry(msh, tdim - 1, facets, permute)
+    assert nodes.dtype == np.int32
+    assert nodes.shape == (num_facets, 2)
+    # Each facet of a P1 mesh is the segment between its two geometry nodes.
+    x = msh.geometry.x[:, :2]
+    midpoints = dolfinx.mesh.compute_midpoints(msh, tdim - 1, facets)[:, :2]
+    np.testing.assert_allclose(x[nodes].mean(axis=1), midpoints)
+
+
+def test_entities_to_geometry_of_cells_matches_the_dofmap(comm):
+    msh = dolfinx.mesh.create_unit_cube(comm, 2, 2, 2)
+    num_cells = msh.topology.index_map(msh.topology.dim).size_local
+    cells = np.arange(num_cells, dtype=np.int64)  # converted to int32
+    nodes = entities_to_geometry(msh, msh.topology.dim, cells)
+    np.testing.assert_array_equal(np.sort(nodes, axis=1), np.sort(dofmap(msh)[:num_cells], axis=1))
+
+
+def test_entities_to_geometry_passes_num_threads_to_a_binding_that_requires_it(comm, monkeypatch):
+    msh = dolfinx.mesh.create_unit_square(comm, 2, 2)
+    calls = []
+
+    def binding(mesh, dim, entities, permute, num_threads):
+        calls.append(num_threads)
+        return np.zeros((len(entities), 2), dtype=np.int32)
+
+    monkeypatch.setattr(dolfinx.cpp.mesh, "entities_to_geometry", binding)
+    entities_to_geometry(msh, 1, np.arange(3, dtype=np.int32), num_threads=4)
+    assert calls == [4]

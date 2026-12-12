@@ -1,6 +1,6 @@
 # UFL
 
-DOLFINx 0.10 pins UFL 2025.2, 0.11 pins UFL 2026.1, and main uses UFL 2026.2.
+DOLFINx 0.10 pins UFL 2025.2, 0.11 pins UFL 2026.1, 0.12 pins UFL 2026.3, and main uses the UFL 2027.1 development version.
 
 (fn-domain-of)=
 ## `domain_of`
@@ -13,7 +13,7 @@ The UFL domain of an expression. Raises `ValueError` unless there is exactly one
 
 | DOLFINx | Native |
 |---|---|
-| 0.10, 0.11, main | `ufl.domain.extract_domains(expr)`, which returns all domains, or `ufl.domain.extract_unique_domain(expr)`, which returns `None` if there is none |
+| 0.10, 0.11, 0.12, main | `ufl.domain.extract_domains(expr)`, which returns all domains, or `ufl.domain.extract_unique_domain(expr)`, which returns `None` if there is none |
 
 ```python
 domain = fenicsx_compat.domain_of(u)
@@ -33,7 +33,7 @@ Maps an expression on the physical cell to the reference cell, by inverting the 
 | DOLFINx (UFL) | Native |
 |---|---|
 | 0.10 (2025.2), 0.11 (2026.1) | None. Closed forms are used here for the identity (`u`), contravariant Piola (`det(J) K u`) and covariant Piola (`J^T u`) pull backs. Other pull backs raise `NotImplementedError`. |
-| main (2026.2, UFL PR #511) | {py:meth}`pullback.apply_inverse(expr, domain)<ufl.AbstractPullback.apply_inverse>` |
+| 0.12 (2026.3), main (UFL PR #511, from 2026.2) | {py:meth}`pullback.apply_inverse(expr, domain)<ufl.AbstractPullback.apply_inverse>` |
 
 ```python
 v = ufl.TestFunction(V)

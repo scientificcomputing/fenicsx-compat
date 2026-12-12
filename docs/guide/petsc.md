@@ -14,7 +14,7 @@ The index map and block size of the test space of a linear form.
 | DOLFINx | Native |
 |---|---|
 | 0.10 | [`form.function_spaces[0].dofmaps(0).index_map`](https://docs.fenicsproject.org/dolfinx/v0.10.0.post5/python/generated/dolfinx.fem.html#dolfinx.fem.FunctionSpace.dofmaps), [`.index_map_bs`](https://docs.fenicsproject.org/dolfinx/v0.10.0.post5/python/generated/dolfinx.fem.html#dolfinx.fem.DofMap.index_map_bs); [`dofmaps`](https://docs.fenicsproject.org/dolfinx/v0.10.0.post5/python/generated/dolfinx.fem.html#dolfinx.fem.FunctionSpace.dofmaps) is a method |
-| 0.11, main | {py:attr}`form.function_spaces[0].dofmaps[0].index_map<dolfinx.fem.FunctionSpace.dofmaps>`, {py:attr}`.index_map_bs<dolfinx.fem.DofMap.index_map_bs>`; {py:attr}`dofmaps<dolfinx.fem.FunctionSpace.dofmaps>` is a sequence |
+| 0.11, 0.12, main | {py:attr}`form.function_spaces[0].dofmaps[0].index_map<dolfinx.fem.FunctionSpace.dofmaps>`, {py:attr}`.index_map_bs<dolfinx.fem.DofMap.index_map_bs>`; {py:attr}`dofmaps<dolfinx.fem.FunctionSpace.dofmaps>` is a sequence |
 
 ```python
 imap, bs = fenicsx_compat.form_map(L)
@@ -33,9 +33,9 @@ Sorts boundary conditions by the space they constrain: one list per space in `sp
 
 | DOLFINx | Native |
 |---|---|
-| 0.10, 0.11, main | {py:func}`dolfinx.fem.bcs_by_block(spaces, bcs)<dolfinx.fem.bcs_by_block>` |
+| 0.10, 0.11, 0.12, main | {py:func}`dolfinx.fem.bcs_by_block(spaces, bcs)<dolfinx.fem.bcs_by_block>` |
 
-The native call works as long as `spaces` and {py:attr}`bc.function_space<dolfinx.fem.DirichletBC.function_space>` are both C++ objects (0.10, 0.11) or both Python objects (main), which is the case for {py:func}`dolfinx.fem.extract_function_spaces(a, i)<dolfinx.fem.extract_function_spaces>`. Which kind each one is changed in DOLFINx PRs #4342 and #4350, so the native call fails when the two are mixed, for instance with a list of spaces built in Python on 0.11. This function accepts either kind on every version:
+The native call works as long as `spaces` and {py:attr}`bc.function_space<dolfinx.fem.DirichletBC.function_space>` are both C++ objects (0.10, 0.11) or both Python objects (0.12, main), which is the case for {py:func}`dolfinx.fem.extract_function_spaces(a, i)<dolfinx.fem.extract_function_spaces>`. Which kind each one is changed in DOLFINx PRs #4342 and #4350, so the native call fails when the two are mixed, for instance with a list of spaces built in Python on 0.11. This function accepts either kind on every version:
 
 ```python
 bcs1 = fenicsx_compat.bcs_by_block(dolfinx.fem.extract_function_spaces(a, 1), bcs)
@@ -53,7 +53,7 @@ Sets the Dirichlet values in a PETSc vector: `b[dofs] = alpha * (g - x0)`.
 
 | DOLFINx | Native |
 |---|---|
-| 0.10, 0.11, main | {py:func}`dolfinx.fem.petsc.set_bc(b, bcs, x0=x0, alpha=alpha)<dolfinx.fem.petsc.set_bc>`, with `bcs` flat for a plain vector, and one list per block for a blocked or nested vector |
+| 0.10, 0.11, 0.12, main | {py:func}`dolfinx.fem.petsc.set_bc(b, bcs, x0=x0, alpha=alpha)<dolfinx.fem.petsc.set_bc>`, with `bcs` flat for a plain vector, and one list per block for a blocked or nested vector |
 
 The native call is the same everywhere. This function also accepts a single block given as `[[bc, ...]]` for a plain vector, which the native call rejects.
 
@@ -100,7 +100,7 @@ Sets a PETSc vector to zero, ghosts included. Nested vectors work too.
 
 | DOLFINx | Native |
 |---|---|
-| 0.10, 0.11, main | `dolfinx.la.petsc._zero_vector(b)`, which is private |
+| 0.10, 0.11, 0.12, main | `dolfinx.la.petsc._zero_vector(b)`, which is private |
 
 It does not depend on the version. It exists so that code does not call the private DOLFINx function directly, and a rename only needs fixing here.
 
@@ -115,7 +115,7 @@ Updates the ghost values of a PETSc vector, sub-vector by sub-vector for a neste
 
 | DOLFINx | Native |
 |---|---|
-| 0.10, 0.11, main | `dolfinx.la.petsc._ghost_update(x, insert_mode, scatter_mode)`, which is private |
+| 0.10, 0.11, 0.12, main | `dolfinx.la.petsc._ghost_update(x, insert_mode, scatter_mode)`, which is private |
 
 ```python
 from petsc4py import PETSc

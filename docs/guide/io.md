@@ -17,14 +17,14 @@ The VTK cell type identifier of a cell of type `cell_type` with `num_nodes` geom
 | DOLFINx | Native |
 |---|---|
 | 0.10, 0.11 | `dolfinx.cpp.io.get_vtk_cell_type(cell_type, tdim)`, where the second argument is a dimension. `num_nodes` is not used. |
-| main (DOLFINx PR #4621) | `dolfinx.cpp.io.get_vtk_cell_type(cell_type, num_nodes)`. Passing the dimension there raises for quadrilaterals and hexahedra. |
+| 0.12, main (DOLFINx PR #4621) | `dolfinx.cpp.io.get_vtk_cell_type(cell_type, num_nodes)`. Passing the dimension there raises for quadrilaterals and hexahedra. |
 
 ```python
 num_nodes = fenicsx_compat.dofmap(mesh).shape[1]
 vtk_type = fenicsx_compat.vtk_cell_type(mesh.topology.cell_type, num_nodes)
 ```
 
-For Lagrange geometry both return the arbitrary-degree Lagrange type, e.g. 72 for any hexahedron. Only main returns the serendipity types (23 for an 8-node quadrilateral, 25 for a 20-node hexahedron) and rejects node counts that no layout has.
+For Lagrange geometry both return the arbitrary-degree Lagrange type, e.g. 72 for any hexahedron. Only 0.12 and main return the serendipity types (23 for an 8-node quadrilateral, 25 for a 20-node hexahedron) and rejects node counts that no layout has.
 
 The next two functions depend on the version of ADIOS2 and PyVista, not on DOLFINx.
 

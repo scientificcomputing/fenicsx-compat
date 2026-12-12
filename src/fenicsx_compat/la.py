@@ -16,7 +16,7 @@ def create_index_map(
 ) -> dolfinx.common.IndexMap:
     """Build an IndexMap, across the class-constructor-to-factory-function rename.
 
-    dolfinx PR #4496 (post-0.11) replaced the `dolfinx.common.IndexMap`
+    dolfinx PR #4496 (0.12) replaced the `dolfinx.common.IndexMap`
     class constructor with a `dolfinx.common.index_map` factory taking
     ghosts as a single `(ghosts, owners)` tuple kwarg, and returning the
     new Python `IndexMap` instead of the cpp one. The `tag` argument (used internally
@@ -51,7 +51,7 @@ def index_to_dest_ranks(index_map, tag: int) -> tuple[npt.NDArray[np.int32], npt
     Collective.
 
     dolfinx 0.10 and 0.11 take an MPI `tag` for the consensus exchange
-    and return an `AdjacencyList`. dolfinx PR #4354 (post-0.11) made it
+    and return an `AdjacencyList`. dolfinx PR #4354 (0.12) made it
     return a `(ranks, offsets)` tuple, and #4573 dropped the tag. `tag` is only used on
     the older versions; pass a value no other exchange in flight uses.
     Accepts either the Python wrapper or the cpp `IndexMap`. Dispatches on
@@ -91,7 +91,7 @@ def create_sub_index_map(
     dolfinx 0.10 and 0.11 have this only as
     `dolfinx.cpp.common.create_sub_index_map(map, indices,
     allow_owner_change)`, which throws on the owning rank alone. dolfinx
-    PR #4479 (post-0.11) dropped the flag in favour of always allowing the
+    PR #4479 (0.12) dropped the flag in favour of always allowing the
     change and returning a rank-local flag saying whether one happened, and
     #4496 added the Python `dolfinx.common.create_sub_index_map`. There the
     flag is reduced here before raising, so every rank raises together.
