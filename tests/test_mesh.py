@@ -342,7 +342,7 @@ def test_entities_to_geometry_gives_the_nodes_of_each_facet(comm, permute):
     tdim = msh.topology.dim
     msh.topology.create_connectivity(tdim - 1, tdim)
     if permute:
-        msh.topology.create_entity_permutations()
+        cell_permutation_info(msh.topology)
     num_facets = msh.topology.index_map(tdim - 1).size_local
     facets = np.arange(num_facets, dtype=np.int32)
     nodes = entities_to_geometry(msh, tdim - 1, facets, permute)
