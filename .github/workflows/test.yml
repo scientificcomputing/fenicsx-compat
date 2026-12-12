@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        label: ["nightly", "stable", "v0.10.0"]
+        label: ["nightly", "stable", "v0.11.0", "v0.10.0"]
         scalar: ["real", "complex"]
 
     steps:
